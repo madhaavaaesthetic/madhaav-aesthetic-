@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cities, getArea, getCity } from "@/data/locations";
+import { cities, getArea, getCity, isAreaTreatmentIndexed } from "@/data/locations";
 import { coreTreatments, getTreatment, categoryName } from "@/data/treatments";
 import { PageHero } from "@/components/sections/PageHero";
 import { TreatmentBody } from "@/components/sections/TreatmentBody";
@@ -39,8 +39,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     image: r.t.image,
     keywords: [`${r.t.keywords[0]} near ${r.area.name}`, `${r.t.keywords[0]} ${r.area.name}`, `${r.t.keywords[0]} ${r.city.name}`, `${r.t.shortName} near me`],
     geo: { region: regionCode(r.city.state), placename: `${r.area.name}, ${r.city.name}`, lat: r.city.geo.lat, lng: r.city.geo.lng },
-    // Area × treatment pages are near-copies of the city treatment page: live for visitors, kept out of the index.
-    noindex: true,
+    // Area × treatment pages are near-copies of the city treatment page: live for visitors, kept out of the index
+    // unless Search Console shows the page already earning traffic.
+    noindex: !isAreaTreatmentIndexed(r.city, r.area, r.t.slug),
   });
 }
 

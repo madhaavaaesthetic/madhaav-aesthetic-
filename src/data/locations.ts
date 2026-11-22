@@ -312,6 +312,12 @@ const AREA_NOTES: Record<string, string> = {
 export const areaNote = (city: City, area: Area) => AREA_NOTES[`${city.slug}/${area.slug}`];
 /** Area hub pages Google should index (see AREA_NOTES). Area × treatment pages are never indexed. */
 export const isAreaIndexed = (city: City, area: Area) => Boolean(areaNote(city, area));
+/**
+ * Area × treatment pages are noindexed, except these, which already earned clicks or impressions in Search Console.
+ * Add a page here when Search Console shows it pulling its weight.
+ */
+const INDEXED_AREA_TREATMENTS = new Set(["berhampur/giri-road/hair-transplant"]);
+export const isAreaTreatmentIndexed = (city: City, area: Area, treatmentSlug: string) => INDEXED_AREA_TREATMENTS.has(`${city.slug}/${area.slug}/${treatmentSlug}`);
 /** City × treatment pages are indexed only where there is a real clinic. */
 export const isCityTreatmentIndexed = (city: City) => city.clinic.verified;
 

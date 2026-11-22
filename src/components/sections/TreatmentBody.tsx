@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { FAQ, Treatment } from "@/data/types";
 import { getDoctor } from "@/data/doctors";
-import { getTreatment } from "@/data/treatments";
+import { getTreatment, treatments } from "@/data/treatments";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitReveal } from "@/components/motion/SplitReveal";
 import { Faq } from "@/components/ui/Faq";
@@ -17,6 +17,9 @@ import { SearchTerms } from "./SearchTerms";
 import { reviewsFor } from "@/data/reviews";
 import { searchFor } from "@/data/keywords";
 import { lower } from "@/lib/utils";
+
+/** Hair treatments vs skin treatments, used to keep review cards on topic. */
+const treatmentFamily = (t: Treatment) => (t.category.startsWith("hair") ? "hair" : t.category === "wellness" ? "wellness" : "skin");
 
 export function TreatmentBody({
   t,
@@ -43,7 +46,8 @@ export function TreatmentBody({
   const where = placeLabel ? ` in ${placeLabel}` : "";
   const generic = search ? [...search.short.map((k) => `${k}${where && !k.includes("near me") ? where.toLowerCase() : ""}`), ...search.long, ...search.hinglish] : [];
   const terms = [...new Set([...pageTerms, ...generic].map((k) => k.trim()))].map((label) => ({ label }));
-  const reviewList = reviewsFor({ city: citySlug, treatment: t.slug, limit: 10 });
+  const family = treatments.filter((x) => treatmentFamily(x) === treatmentFamily(t)).map((x) => x.slug);
+  const reviewList = reviewsFor({ city: citySlug, treatment: t.slug, family, limit: 10 });
 
   return (
     <>

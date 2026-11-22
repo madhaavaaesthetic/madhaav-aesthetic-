@@ -1,4 +1,4 @@
-import { cities, isAreaIndexed, isCityTreatmentIndexed, states } from "@/data/locations";
+import { cities, isAreaIndexed, isAreaTreatmentIndexed, isCityTreatmentIndexed, states } from "@/data/locations";
 import { coreTreatments, treatments } from "@/data/treatments";
 import { doctors } from "@/data/doctors";
 import { posts } from "@/data/posts";
@@ -43,7 +43,7 @@ export function allRoutes(): RouteEntry[] {
     treatments.forEach((t) => r.push({ path: `/${c.slug}/${t.slug}`, priority: t.core ? 0.85 : 0.7, changeFrequency: "monthly", noindex: !isCityTreatmentIndexed(c) }));
     c.areas.forEach((a) => {
       r.push({ path: `/${c.slug}/${a.slug}`, priority: 0.6, changeFrequency: "monthly", noindex: !isAreaIndexed(c, a) });
-      coreTreatments.forEach((t) => r.push({ path: `/${c.slug}/${a.slug}/${t.slug}`, priority: 0.5, changeFrequency: "monthly", noindex: true }));
+      coreTreatments.forEach((t) => r.push({ path: `/${c.slug}/${a.slug}/${t.slug}`, priority: 0.5, changeFrequency: "monthly", noindex: !isAreaTreatmentIndexed(c, a, t.slug) }));
     });
   });
   return r;

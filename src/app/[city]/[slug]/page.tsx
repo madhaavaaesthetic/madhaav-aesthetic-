@@ -90,7 +90,7 @@ function CityTreatment({ city, t }: { city: City; t: Treatment }) {
         placeLabel={city.name}
         citySlug={city.slug === "new-delhi" ? "bhiwadi" : city.slug}
         pageTerms={keywordsFor(path)}
-        intro={[c.intro[1]]}
+        intro={c.intro.slice(1)}
         relatedHref={(s) => `/${city.slug}/${s}`}
         localSlot={<LocalProse city={city} localWhy={c.localWhy} />}
       />
@@ -100,7 +100,7 @@ function CityTreatment({ city, t }: { city: City; t: Treatment }) {
             <ClinicCard city={city} />
           </div>
           <div className="space-y-10 lg:col-span-7">
-            {t.core ? <AreaLinks city={city} treatmentSlug={t.slug} title={`${t.shortName} near you in ${city.name}`} /> : <AreaLinks city={city} />}
+            {t.core ? <AreaLinks city={city} treatmentSlug={t.slug} indexedOnly title={`${t.shortName} near you in ${city.name}`} /> : <AreaLinks city={city} indexedOnly />}
             <div>
               <p className="eyebrow text-vermilion">{t.shortName} in other cities</p>
               <ul className="mt-5 flex flex-wrap gap-2">

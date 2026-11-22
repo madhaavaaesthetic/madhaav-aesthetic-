@@ -3,6 +3,7 @@ import { getDoctor } from "@/data/doctors";
 import { branchBySlug, site, type Branch } from "./site";
 import { DESC_MAX, TITLE_MAX, fill, fit, lower, pick, pickMany } from "./utils";
 import { searchFor } from "@/data/keywords";
+import { CITY_TREATMENT_NOTES, RANKING_CITY_TREATMENTS } from "@/data/city-treatment-notes";
 
 /** The name people actually search for: "Eczema Treatment", not "Eczema"; "Acne Treatment", not "Acne & Acne Scar Treatment". */
 export function searchName(t: Treatment): string {
@@ -57,6 +58,34 @@ function vars(city: City, t?: Treatment, area?: Area): Record<string, string> {
   };
 }
 
+/** A treatment's general FAQs minus any that don't fit the city's climate (no monsoon-humidity answers in dry Bhiwadi). */
+export const faqsForClimate = (t: Treatment, city: City) => (city.climate === "dry" ? t.faqs.filter((f) => !/monsoon|humid/i.test(`${f.q} ${f.a}`)) : t.faqs);
+
+/** Questions only a local patient asks: opening days, getting there, Bhiwadi's free consultation day, where surgery happens. */
+function localFaqs(city: City, t: Treatment): FAQ[] {
+  const b = branchForCity(city);
+  const sn = lower(searchName(t));
+  const out: FAQ[] = [
+    {
+      q: `Is ${sn} available on Sundays in ${city.name}?`,
+      a: `Yes. The ${city.name} clinic is open Monday to Sunday, 10 am – 1 pm and 4 pm – 8 pm. Call ${b.phoneDisplay} or message us on WhatsApp to book.`,
+    },
+    {
+      q: `How do I reach the clinic for ${sn} in ${city.name}?`,
+      a: `${addressLine(b)}. ${city.reach.slice(0, 2).join("; ")}.`,
+    },
+  ];
+  if (city.slug === "bhiwadi")
+    out.push({ q: `Is there a free consultation for ${sn} in Bhiwadi?`, a: "Yes. The Bhiwadi clinic runs a free consultation on Wednesdays. Call ahead to confirm the current schedule and book your slot." });
+  if (t.category === "hair-restoration")
+    out.push(
+      city.slug === "berhampur"
+        ? { q: `Is the ${sn} done in Berhampur itself?`, a: "Yes. The Berhampur clinic has its own operation theatre, and FUE procedures are performed there by our hair transplant surgeon from Mumbai, so you don't need to travel out of the city." }
+        : { q: `Where is the ${sn} done for ${city.name} patients?`, a: `Consultation, planning and pre- and post-operative care happen at the ${city.name} clinic. The procedure is performed by our hair transplant surgeon from Mumbai, and we confirm the venue and date at your consultation.` }
+    );
+  return out;
+}
+
 const CT_INTROS = [
   "Looking for {t} in {cityFull}? At Madhaav Aesthetic, {tl} begins with a proper diagnosis by a trichologist and dermatologist, not a sales pitch. We assess your concern, explain what is realistic, and build a plan around you.",
   "{t} in {city} at Madhaav Aesthetic is led by doctors, planned around you, and explained in plain language. Every patient starts with an examination so the treatment fits the cause, the stage and your goals.",
@@ -95,7 +124,10 @@ export function cityTreatmentContent(city: City, t: Treatment) {
     squash(`Best ${lower(sn)} in ${where}. ${cost} ${b.rating.value}★ from ${b.rating.count} Google reviews · 0% EMI.`),
     squash(`Best ${lower(sn)} in ${city.name}. ${cost} ${b.rating.value}★ on Google · 0% EMI.`)
   );
-  const intro = [fill(pick(seed, CT_INTROS), v), fill(pick(seed + "l", verified ? CT_LOCAL_VERIFIED : CT_LOCAL_REMOTE), v)];
+  // Pages already ranking on page 1 keep their copy exactly as it was; the others lead with a city-specific note.
+  const ranking = RANKING_CITY_TREATMENTS.has(seed);
+  const note = ranking ? undefined : CITY_TREATMENT_NOTES[seed];
+  const intro = [...(note ? [note] : []), fill(pick(seed, CT_INTROS), v), fill(pick(seed + "l", verified ? CT_LOCAL_VERIFIED : CT_LOCAL_REMOTE), v)];
   const localWhy = t.local[city.climate];
   const names = [city.name, ...city.aliases.filter((al) => al !== city.name).slice(0, 2)];
   const keywordsLine = [
@@ -123,7 +155,8 @@ export function cityTreatmentContent(city: City, t: Treatment) {
       a: `${s ? `${t.name} typically costs ${s.cost.range} ${s.cost.unit} in India. ` : ""}Your exact price depends on ${s ? s.cost.factors.join(", ").toLowerCase() : "your assessment"}. You get a clear, written quote after your consultation in ${city.name}, and 0% EMI options are available.`,
     },
     { q: `Who performs ${lower(t.shortName)} at Madhaav?`, a: `${t.name} is planned and supervised by ${doctorNames(t)}.` },
-    ...pickMany(seed + "f", t.faqs, 3),
+    ...(ranking || !verified ? [] : localFaqs(city, t)),
+    ...pickMany(seed + "f", faqsForClimate(t, city), 3),
   ];
   return { metaTitle, description, intro, localWhy, keywordsLine, faqs, h1: `Best ${t.name} in ${city.name}` };
 }
@@ -186,7 +219,7 @@ export function areaTreatmentContent(city: City, area: Area, t: Treatment) {
   const faqs: FAQ[] = [
     { q: `Where is the nearest clinic for ${lower(t.shortName)} near ${area.name}?`, a: `Madhaav Aesthetic, ${v.address}, ${area.distance} from ${area.name}.` },
     ...(s ? [{ q: `What does ${lower(t.shortName)} cost near ${area.name}?`, a: `${t.name} typically costs ${s.cost.range} ${s.cost.unit}. The exact price depends on ${s.cost.factors.join(", ").toLowerCase()}. 0% EMI is available.` }] : []),
-    ...pickMany(seed + "f", t.faqs, 4),
+    ...pickMany(seed + "f", faqsForClimate(t, city), 4),
   ];
   return { metaTitle, description, intro, faqs, h1: `Best ${t.name} near ${area.name}` };
 }

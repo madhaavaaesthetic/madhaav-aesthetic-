@@ -289,15 +289,26 @@ export const reviews: Review[] = [
   }
 ];
 
-export const reviewsFor = (opts: { city?: string; treatment?: string; limit?: number }) => {
-  let list = reviews;
-  if (opts.treatment) {
-    const tagged = list.filter((r) => r.tags.includes(opts.treatment!));
-    list = tagged.length >= 2 ? tagged : list.filter((r) => r.tags.length > 0);
-  }
-  if (opts.city) {
-    const local = list.filter((r) => r.city === opts.city);
-    list = [...local, ...list.filter((r) => r.city !== opts.city)];
-  }
-  return list.slice(0, opts.limit ?? 8);
+/**
+ * Reviews for a page, best match first: the same treatment, then the same family of treatments (hair or skin), then
+ * general reviews with no treatment tag. Reviews about the other family are left out, so a Hydrafacial page never shows
+ * GFC reviews. Within each tier, the page's own clinic comes first.
+ */
+export const reviewsFor = (opts: { city?: string; treatment?: string; family?: string[]; limit?: number }) => {
+  const score = (r: Review) => {
+    let tier = 0;
+    if (opts.treatment) {
+      if (r.tags.includes(opts.treatment)) tier = 3;
+      else if (opts.family && r.tags.some((t) => opts.family!.includes(t))) tier = 2;
+      else if (r.tags.length === 0) tier = 1;
+      else return -1;
+    }
+    return tier * 2 + (opts.city && r.city === opts.city ? 1 : 0);
+  };
+  return reviews
+    .map((r, i) => ({ r, i, s: score(r) }))
+    .filter((x) => x.s >= 0)
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, opts.limit ?? 8)
+    .map((x) => x.r);
 };

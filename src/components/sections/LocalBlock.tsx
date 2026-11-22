@@ -1,6 +1,7 @@
 import { MapEmbed } from "@/components/ui/MapEmbed";
 import Link from "next/link";
 import type { Area, City } from "@/data/types";
+import { isAreaIndexed, isAreaTreatmentIndexed } from "@/data/locations";
 import { branchForCity } from "@/lib/local-content";
 import { telLink } from "@/lib/site";
 import { Clock, Phone, Pin, Star } from "@/components/ui/Icons";
@@ -73,15 +74,27 @@ export function ClinicCard({ city }: { city: City }) {
   );
 }
 
-export function AreaLinks({ city, treatmentSlug, title }: { city: City; treatmentSlug?: string; title?: string }) {
+/**
+ * Links to the areas around a city. With indexedOnly, only areas with an indexed page are listed, and each link goes to the
+ * indexed page (the area × treatment page where that one is indexed, otherwise the area page), so link value isn't spent
+ * on noindexed pages. Falls back to every area when a city has none indexed.
+ */
+export function AreaLinks({ city, treatmentSlug, title, indexedOnly }: { city: City; treatmentSlug?: string; title?: string; indexedOnly?: boolean }) {
+  const hrefFor = (a: Area) => {
+    if (!treatmentSlug) return `/${city.slug}/${a.slug}`;
+    if (!indexedOnly || isAreaTreatmentIndexed(city, a, treatmentSlug)) return `/${city.slug}/${a.slug}/${treatmentSlug}`;
+    return `/${city.slug}/${a.slug}`;
+  };
+  const indexed = city.areas.filter((a) => isAreaIndexed(city, a) || (treatmentSlug && isAreaTreatmentIndexed(city, a, treatmentSlug)));
+  const areas = indexedOnly && indexed.length > 0 ? indexed : city.areas;
   return (
     <div>
       <p className="eyebrow text-vermilion">{title ?? `Areas we serve around ${city.name}`}</p>
       <ul className="mt-5 flex flex-wrap gap-2">
-        {city.areas.map((a) => (
+        {areas.map((a) => (
           <li key={a.slug}>
             <Link
-              href={treatmentSlug ? `/${city.slug}/${a.slug}/${treatmentSlug}` : `/${city.slug}/${a.slug}`}
+              href={hrefFor(a)}
               className="inline-block rounded-full border border-cocoa/15 px-4 py-2 text-sm text-cocoa/80 transition-colors hover:border-vermilion hover:text-vermilion"
             >
               {a.name}
