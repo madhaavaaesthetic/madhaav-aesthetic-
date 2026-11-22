@@ -10,8 +10,8 @@ import { branchForCity } from "@/lib/local-content";
 import { ArrowUpRight, Star } from "@/components/ui/Icons";
 
 export const metadata: Metadata = pageMeta({
-  title: "Clinic Locations: Berhampur, Thane West, Bhiwadi & New Delhi | Madhaav Aesthetic",
-  description: "Find Madhaav Aesthetic hair transplant & skin clinics in Berhampur (Odisha), Thane West (Maharashtra) and Bhiwadi (Rajasthan), plus every neighbourhood and town we serve.",
+  title: "Clinic Locations: Berhampur, Thane West & Bhiwadi | Madhaav",
+  description: "Hair transplant & skin clinics in Berhampur (Odisha), Thane West (Maharashtra) and Bhiwadi (Rajasthan), plus the towns and neighbourhoods we serve.",
   path: "/locations",
   keywords: ["hair transplant clinic near me", "skin clinic near me", ...cities.flatMap((c) => c.aliases.map((a) => `hair clinic ${a}`))],
 });

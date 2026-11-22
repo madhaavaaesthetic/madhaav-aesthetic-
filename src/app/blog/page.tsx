@@ -7,8 +7,8 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Journal – Hair Loss, Hair Transplant & Skin Care Guides | Madhaav Aesthetic",
-  description: "Doctor-reviewed guides on hair transplant cost and recovery, PRP vs GFC, hair fall in humid or hard-water cities, pigmentation, sensitive skin and laser hair removal.",
+  title: "Hair Loss, Hair Transplant & Skin Care Guides | Madhaav",
+  description: "Doctor-reviewed guides on hair transplant cost and recovery, PRP vs GFC, hair fall in humid or hard-water cities, pigmentation and laser hair removal.",
   path: "/blog",
   keywords: posts.flatMap((p) => p.keywords.slice(0, 2)),
 });

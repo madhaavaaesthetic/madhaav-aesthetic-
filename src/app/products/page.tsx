@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 import { SITE_URL, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Madhaav Aesthetic Products – Doctor-Recommended Hair & Skin Care (Coming Soon)",
+  title: "Doctor-Recommended Hair & Skin Care Products | Madhaav",
   description:
     "Madhaav Aesthetic's own range of doctor-recommended hair care, scalp care and skin care products is coming soon. Message us on WhatsApp to be told first when it launches.",
   path: "/products",

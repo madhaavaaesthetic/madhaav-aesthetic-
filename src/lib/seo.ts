@@ -5,6 +5,7 @@ import type { Doctor } from "@/data/doctors";
 import type { Post } from "@/data/posts";
 import { treatments } from "@/data/treatments";
 import { reviews } from "@/data/reviews";
+import { fitDescription, fitTitle } from "./utils";
 
 interface MetaInput {
   title: string;
@@ -37,26 +38,32 @@ export const regionCode = (state: string) => REGION_CODES[state] ?? "IN";
 /** Every page shares the same branded preview image (Madhaav logo on cream, 1200×630) when its link is posted. */
 const SHARE_IMAGE = { url: "/images/share-image.jpg", width: 1200, height: 630, type: "image/jpeg" };
 
-export function pageMeta({ title, description, path, keywords, type = "website", noindex, geo, publishedTime }: MetaInput): Metadata {
+const ROBOTS_OPEN = { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } as const;
+
+export function pageMeta({ title: rawTitle, description: rawDescription, path, keywords, type = "website", noindex, geo, publishedTime }: MetaInput): Metadata {
+  // Every title and description is held to search-result length (see fitTitle / fitDescription).
+  const title = fitTitle(rawTitle);
+  const description = fitDescription(rawDescription);
   const url = absoluteUrl(path);
   const ogImage = SHARE_IMAGE.url;
+  const otherMeta: Record<string, string> = {
+    ...BASE_OTHER_META,
+    ...(geo
+      ? {
+          "geo.region": geo.region,
+          "geo.placename": geo.placename,
+          "geo.position": `${geo.lat};${geo.lng}`,
+          ICBM: `${geo.lat}, ${geo.lng}`,
+        }
+      : {}),
+    ...(publishedTime ? { "article:published_time": publishedTime } : {}),
+  };
   return {
     title,
     description,
     keywords,
     alternates: { canonical: url },
-    other: {
-      ...BASE_OTHER_META,
-      ...(geo
-        ? {
-            "geo.region": geo.region,
-            "geo.placename": geo.placename,
-            "geo.position": `${geo.lat};${geo.lng}`,
-            ICBM: `${geo.lat}, ${geo.lng}`,
-          }
-        : {}),
-      ...(publishedTime ? { "article:published_time": publishedTime } : {}),
-    },
+    other: otherMeta,
     openGraph: {
       title,
       description,
@@ -67,7 +74,12 @@ export function pageMeta({ title, description, path, keywords, type = "website",
       images: [{ ...SHARE_IMAGE, alt: title }],
     },
     twitter: { card: "summary_large_image", title, description, images: [ogImage] },
-    robots: noindex ? { index: false, follow: true } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    // noindex pages are kept out of Google and Bing only (near-duplicate local pages); every other crawler, AI assistants
+    // included, still sees index/follow and can read and cite them.
+    robots: noindex
+      ? { ...ROBOTS_OPEN, googleBot: { index: false, follow: true } }
+      : { ...ROBOTS_OPEN, googleBot: ROBOTS_OPEN },
+    ...(noindex ? { other: { ...otherMeta, bingbot: "noindex, follow" } } : {}),
   };
 }
 

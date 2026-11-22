@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   if (!s) return {};
   const c = cities.find((x) => x.slug === s.cities[0])!;
   return pageMeta({
-    title: `Hair Transplant & Skin Clinic in ${s.name} | Madhaav Aesthetic`,
+    title: `Hair Transplant & Skin Clinic in ${s.name} | Madhaav`,
     description: s.intro,
     path: `/locations/${s.slug}`,
     keywords: [...keywordsFor(`/locations/${s.slug}`), `hair transplant ${s.name}`, `best hair clinic in ${s.name}`, `dermatologist ${s.name}`, `PRP treatment ${s.name}`, `GFC treatment ${s.name}`],

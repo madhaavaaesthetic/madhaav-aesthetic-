@@ -41,14 +41,14 @@ const homeReviews = (() => {
 })();
 import { ReviewsSection } from "@/components/sections/ReviewsSection";
 import { clinicLd, faqLd, pageMeta } from "@/lib/seo";
-import { branches } from "@/lib/site";
+import { HOME_TITLE, branches, site } from "@/lib/site";
 import { keywordsFor } from "@/lib/page-keywords";
 import { SearchTerms } from "@/components/sections/SearchTerms";
 
 export const metadata: Metadata = pageMeta({
-  title: "Best Hair Transplant & Skin Clinic in Berhampur, Thane & Bhiwadi | Madhaav Aesthetic",
+  title: HOME_TITLE,
   description:
-    "Best hair transplant, hair fall treatment (PRP, GFC, exosomes, QR678), dermatologist & laser clinic in Berhampur (Brahmapur), Thane West & Bhiwadi. 4.8★ from 300 Google reviews · 0% EMI.",
+    `Best hair transplant, PRP, GFC, exosome & laser skin clinic in Berhampur (Brahmapur), Thane West & Bhiwadi. ${site.rating.value}★ from ${site.rating.count} Google reviews · 0% EMI.`,
   path: "/",
   keywords: [
     "best hair transplant in Berhampur", "best hair transplant in Odisha", "hair transplant Brahmapur", "hair transplant Thane West", "hair transplant Bhiwadi",

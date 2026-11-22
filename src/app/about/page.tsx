@@ -8,8 +8,8 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Madhaav Aesthetic & Cure Vibe Clinics | Hair & Skin Clinics in Odisha, Maharashtra & Rajasthan",
-  description: "Madhaav Aesthetic & Cure Vibe Clinics, founded by trichologist and dermatologist Dr. Mannu Singgh: doctor-led hair restoration and skin care in Berhampur, Thane West and Bhiwadi.",
+  title: "About Madhaav Aesthetic & Cure Vibe Clinics",
+  description: "Founded by trichologist and dermatologist Dr. Mannu Singgh: doctor-led hair restoration and skin care in Berhampur, Thane West and Bhiwadi.",
   path: "/about",
   keywords: ["Madhaav Aesthetic", "Cure Vibe Clinic", "Dr Mannu Singgh", "hair transplant clinic Odisha", "skin clinic Thane", "hair clinic Rajasthan"],
 });

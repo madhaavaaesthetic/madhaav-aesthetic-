@@ -1,8 +1,31 @@
 import type { Area, City, FAQ, Treatment } from "@/data/types";
 import { getDoctor } from "@/data/doctors";
 import { branchBySlug, site, type Branch } from "./site";
-import { fill, lower, pick, pickMany } from "./utils";
+import { DESC_MAX, TITLE_MAX, fill, fit, lower, pick, pickMany } from "./utils";
 import { searchFor } from "@/data/keywords";
+
+/** The name people actually search for: "Eczema Treatment", not "Eczema"; "Acne Treatment", not "Acne & Acne Scar Treatment". */
+export function searchName(t: Treatment): string {
+  const n = t.name.replace(/\s*\(.*?\)/g, "");
+  if (!n.includes("&") && n.length <= 26) return n;
+  return /(treatment|transplant|therapy|peel|removal|reduction|care|facial)$/i.test(t.shortName) ? t.shortName : `${t.shortName} Treatment`;
+}
+
+/** One clean cost sentence for meta descriptions, e.g. "Typical cost ₹3,000 – ₹8,000 per session." ("" when the cost is consultation-only). */
+export function costLine(slug: string): string {
+  const s = searchFor(slug);
+  if (!s) return "";
+  const r = s.cost.range;
+  if (/^Consultation-based/i.test(r)) {
+    const m = r.match(/typically (.+)$/);
+    return m ? `Medicines typically ${m[1]}.` : "";
+  }
+  let x = r.split(" (")[0].split(";")[0].trim();
+  if (!/\bper\b/.test(x)) x += ` ${s.cost.unit.split(" (")[0]}`;
+  return `Typical cost ${x}.`;
+}
+
+const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
 export const branchForCity = (city: City): Branch => branchBySlug(city.slug) ?? branchBySlug("bhiwadi")!;
 
@@ -56,12 +79,22 @@ export function cityTreatmentContent(city: City, t: Treatment) {
   const verified = city.clinic.verified;
   const s = searchFor(t.slug);
   const b = branchForCity(city);
-  const metaTitle = pick(seed + "title", [
-    `Best ${t.shortName} in ${city.name} – Cost, Doctors & Reviews | Madhaav`,
-    `Best ${t.name} in ${city.name} | Cost & Results – Madhaav Aesthetic`,
-    `${t.shortName} in ${city.name}: Cost, Best Clinic & Doctors | Madhaav`,
-  ]);
-  const description = `Best ${lower(t.shortName)} in ${city.displayName}${verified ? "" : " (seen at our Bhiwadi clinic)"}. ${s ? `Typical cost ${s.cost.range.split(" (")[0]} ${s.cost.unit}. ` : ""}${b.rating.value}★ from ${b.rating.count} Google reviews · 0% EMI · Book on WhatsApp.`;
+  const sn = searchName(t);
+  const metaTitle = fit(
+    TITLE_MAX,
+    pick(seed + "title", [`Best ${sn} in ${city.name} – Cost & Reviews | Madhaav`, `${sn} in ${city.name}: Cost & Best Clinic | Madhaav`, `Best ${sn} in ${city.name} | Cost & Results`]),
+    `Best ${sn} in ${city.name} | Madhaav`,
+    `Best ${sn} in ${city.name}`,
+    `${sn} in ${city.name}`
+  );
+  const where = `${city.displayName}${verified ? "" : " (seen at our Bhiwadi clinic)"}`;
+  const cost = costLine(t.slug);
+  const description = fit(
+    DESC_MAX,
+    squash(`Best ${lower(sn)} in ${where}. ${cost} ${b.rating.value}★ from ${b.rating.count} Google reviews · 0% EMI · Book on WhatsApp.`),
+    squash(`Best ${lower(sn)} in ${where}. ${cost} ${b.rating.value}★ from ${b.rating.count} Google reviews · 0% EMI.`),
+    squash(`Best ${lower(sn)} in ${city.name}. ${cost} ${b.rating.value}★ on Google · 0% EMI.`)
+  );
   const intro = [fill(pick(seed, CT_INTROS), v), fill(pick(seed + "l", verified ? CT_LOCAL_VERIFIED : CT_LOCAL_REMOTE), v)];
   const localWhy = t.local[city.climate];
   const names = [city.name, ...city.aliases.filter((al) => al !== city.name).slice(0, 2)];
@@ -104,12 +137,20 @@ const AREA_INTROS = [
 export function areaContent(city: City, area: Area) {
   const v: Record<string, string> = { ...vars(city, undefined, area), areaAbout: area.about };
   const seed = `${city.slug}/${area.slug}`;
-  const metaTitle = pick(seed + "t", [
-    `Best Hair Transplant & Skin Clinic near ${area.name}, ${city.name} | Madhaav`,
-    `Best Dermatologist & Hair Clinic near ${area.name}, ${city.name} | Madhaav`,
-    `Hair Fall Treatment, Hair Transplant & Skin Doctor near ${area.name} | Madhaav`,
-  ]);
-  const description = `Looking for a hair or skin clinic near ${area.name}, ${city.name}? Hair transplant, PRP & GFC hair fall treatment, laser hair removal, Hydrafacial & dermatologist care, ${area.distance} away. ${branchForCity(city).rating.value}★ on Google.`;
+  const metaTitle = fit(
+    TITLE_MAX,
+    pick(seed + "t", [`Best Hair Transplant & Skin Clinic near ${area.name} | Madhaav`, `Best Dermatologist & Hair Clinic near ${area.name} | Madhaav`, `Hair Transplant & Skin Doctor near ${area.name} | Madhaav`]),
+    `Hair Transplant & Skin Clinic near ${area.name} | Madhaav`,
+    `Best Hair & Skin Clinic near ${area.name} | Madhaav`,
+    `Hair & Skin Clinic near ${area.name}`
+  );
+  const rating = branchForCity(city).rating.value;
+  const description = fit(
+    DESC_MAX,
+    `Hair & skin clinic for ${area.name}: hair transplant, PRP & GFC for hair fall, laser hair removal and dermatology, ${area.distance} away in ${city.name}. ${rating}★ on Google.`,
+    `Hair & skin clinic for ${area.name}: hair transplant, PRP & GFC for hair fall, laser and dermatology, ${area.distance} away. ${rating}★ on Google.`,
+    `Hair transplant, hair fall and skin treatment for ${area.name}, ${area.distance} away. ${rating}★ on Google.`
+  );
   const intro = [fill(pick(seed, AREA_INTROS), v), `${area.name} is ${area.about}. ${city.climateNote.split(". ")[0]}.`];
   const faqs: FAQ[] = [
     { q: `How far is Madhaav Aesthetic from ${area.name}?`, a: `Our ${v.branch} clinic is ${area.distance} from ${area.name}, ${area.route}. Address: ${v.address}.` },
@@ -123,12 +164,14 @@ export function areaContent(city: City, area: Area) {
 export function areaTreatmentContent(city: City, area: Area, t: Treatment) {
   const v = vars(city, t, area);
   const seed = `${city.slug}/${area.slug}/${t.slug}`;
-  const metaTitle = pick(seed, [
-    `Best ${t.shortName} near ${area.name}, ${city.name} – Cost & Clinic | Madhaav`,
-    `${t.shortName} near ${area.name} (${city.name}): Cost & Best Clinic | Madhaav`,
-  ]);
+  const sn = searchName(t);
+  const metaTitle = fit(TITLE_MAX, pick(seed, [`Best ${sn} near ${area.name} – Cost | Madhaav`, `${sn} near ${area.name}: Cost & Clinic | Madhaav`]), `Best ${sn} near ${area.name} | Madhaav`, `${sn} near ${area.name}`);
   const s = searchFor(t.slug);
-  const description = `${t.shortName} near ${area.name}, ${city.name}. ${s ? `Typical cost ${s.cost.range.split(" (")[0]} ${s.cost.unit}. ` : ""}Clinic ${area.distance} away · ${branchForCity(city).rating.value}★ Google rating · 0% EMI. Book on WhatsApp.`;
+  const description = fit(
+    DESC_MAX,
+    squash(`${sn} near ${area.name}, ${city.name}. ${costLine(t.slug)} Clinic ${area.distance} away · ${branchForCity(city).rating.value}★ Google rating · 0% EMI.`),
+    squash(`${sn} near ${area.name}. ${costLine(t.slug)} Clinic ${area.distance} away · 0% EMI.`)
+  );
   const intro = [
     fill(
       pick(seed + "i", [
@@ -149,9 +192,18 @@ export function areaTreatmentContent(city: City, area: Area, t: Treatment) {
 }
 
 export function cityHubContent(city: City) {
-  const metaTitle = `Best Hair Transplant & Skin Clinic in ${city.name}${city.slug === "berhampur" ? " (Brahmapur)" : ""} | Dermatologist – Madhaav`;
+  const alias = city.slug === "berhampur" ? " (Brahmapur)" : "";
+  const r = branchForCity(city).rating;
+  const metaTitle = city.clinic.verified
+    ? fit(TITLE_MAX, `Best Hair Transplant & Skin Clinic in ${city.name}${alias} | Madhaav`, `Best Hair Transplant & Skin Clinic in ${city.name}${alias}`, `Best Hair Transplant & Skin Clinic in ${city.name}`)
+    : fit(TITLE_MAX, `Hair Transplant & Skin Clinic for ${city.name} | Madhaav`, `Hair Transplant & Skin Clinic for ${city.name}`);
   const description = city.clinic.verified
-    ? `Best hair transplant & skin clinic in ${city.name}: FUE hair transplant, hair fall treatment (PRP, GFC, QR678), laser hair removal, Hydrafacial, acne & pigmentation. ${branchForCity(city).rating.value}★ (${branchForCity(city).rating.count} reviews). Open daily.`
+    ? fit(
+        DESC_MAX,
+        `Best hair transplant & skin clinic in ${city.name}: FUE, PRP, GFC & QR678 for hair fall, laser hair removal, Hydrafacial, acne & pigmentation. ${r.value}★ (${r.count} reviews). Open daily.`,
+        `Best hair transplant & skin clinic in ${city.name}: FUE, PRP, GFC & QR678 for hair fall, laser hair removal, acne & pigmentation. ${r.value}★ (${r.count} reviews). Open daily.`,
+        `Best hair transplant & skin clinic in ${city.name}: FUE, PRP & GFC for hair fall, laser, acne & pigmentation care. ${r.value}★ (${r.count} reviews).`
+      )
     : `Hair transplant and skin care for ${city.name} patients at our nearest clinic in Bhiwadi (about 1 hr via NH-48). WhatsApp consultations, 0% EMI, ${site.rating.value}★ rated.`;
   return { metaTitle, description, h1: city.clinic.verified ? `Best hair transplant & skin clinic in ${city.name}` : `Hair transplant & skin care for ${city.name}` };
 }

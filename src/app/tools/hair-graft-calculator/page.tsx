@@ -13,7 +13,7 @@ const faqs = [
 ];
 
 export const metadata: Metadata = pageMeta({
-  title: "Hair Graft Calculator – How Many Grafts Do I Need? | Madhaav Aesthetic",
+  title: "Hair Graft Calculator: How Many Grafts Do I Need?",
   description: "Free hair transplant graft calculator. Choose your Norwood stage and density goal to estimate grafts, hairs and sessions, then get a personal quote on WhatsApp.",
   path: "/tools/hair-graft-calculator",
   keywords: ["hair graft calculator", "how many grafts do I need", "norwood scale grafts", "hair transplant graft estimate", "hair transplant cost calculator"],

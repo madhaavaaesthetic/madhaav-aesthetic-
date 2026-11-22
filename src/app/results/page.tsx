@@ -9,7 +9,7 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "What Results to Expect – Hair Transplant, PRP, GFC & Skin Timelines | Madhaav",
+  title: "Hair Transplant, PRP & GFC Results Timeline | Madhaav",
   description: "Realistic, month-by-month timelines for hair transplant, PRP, GFC, laser hair reduction and skin treatments, explained by our doctors.",
   path: "/results",
   keywords: ["hair transplant results timeline", "PRP results", "GFC results", "when will I see results after hair transplant", "laser hair removal results"],

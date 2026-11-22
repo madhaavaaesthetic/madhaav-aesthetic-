@@ -7,8 +7,8 @@ import { doctors } from "@/data/doctors";
 import { pageMeta, physicianLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Our Doctors: Trichologist, Dermatologist, Hair Transplant Surgeons & Aesthetic Consultant | Madhaav",
-  description: "Meet Dr. Mannu Singgh (trichologist & dermatologist), Dr. Kapil Patil (MBBS, PGDMT) and Dr. Vinay Chouksey (MS), hair transplant surgeons from Mumbai, and Dr. Rajesh Kumar Behera (MBBS), aesthetic treatment consultant.",
+  title: "Our Doctors: Dermatologist & Hair Transplant Surgeons",
+  description: "Meet trichologist & dermatologist Dr. Mannu Singgh, hair transplant surgeons Dr. Kapil Patil and Dr. Vinay Chouksey from Mumbai, and Dr. Rajesh Kumar Behera.",
   path: "/doctors",
   keywords: ["trichologist", "dermatologist", "hair transplant surgeon", "hair transplant surgeons in Berhampur", "Dr Mannu Singgh", "Dr Manu Singh", "Dr Kapil Patil", "Dr Vinay Chouksey", "Dr Rajesh Kumar Behera", "aesthetic treatment consultant"],
 });

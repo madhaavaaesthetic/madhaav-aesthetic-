@@ -9,6 +9,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { FinalCta } from "@/components/home/FinalCta";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { pageMeta, physicianLd } from "@/lib/seo";
+import { TITLE_MAX, fit } from "@/lib/utils";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -20,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const d = getDoctor(slug);
   if (!d) return {};
   return pageMeta({
-    title: `${d.name}${d.alternateName ? ` (${d.alternateName})` : ""} – ${d.role} | Madhaav Aesthetic`,
-    description: `${d.name}, ${d.credentials}. ${d.bio[0]}`.slice(0, 300),
+    title: fit(TITLE_MAX, `${d.name}${d.alternateName ? ` (${d.alternateName})` : ""} – ${d.role} | Madhaav`, `${d.name} – ${d.role} | Madhaav`, `${d.name} – ${d.role}`, `${d.name}, ${d.credentials} | Madhaav Aesthetic`),
+    description: d.bio[0],
     path: `/doctors/${d.slug}`,
     keywords: [d.name, ...(d.alternateName ? [d.alternateName] : []), d.role, ...d.focus],
   });

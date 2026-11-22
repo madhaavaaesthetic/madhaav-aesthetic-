@@ -1,4 +1,4 @@
-import { cities, states } from "@/data/locations";
+import { cities, isAreaIndexed, isCityTreatmentIndexed, states } from "@/data/locations";
 import { coreTreatments, treatments } from "@/data/treatments";
 import { doctors } from "@/data/doctors";
 import { posts } from "@/data/posts";
@@ -8,9 +8,11 @@ export interface RouteEntry {
   priority: number;
   changeFrequency: "weekly" | "monthly" | "yearly";
   lastModified?: string;
+  /** Live page that is kept out of search (noindex, follow) and out of sitemap.xml. */
+  noindex?: boolean;
 }
 
-/** Every indexable URL on the site, generated from the same data the pages use. */
+/** Every URL on the site, generated from the same data the pages use. Entries marked noindex stay out of sitemap.xml. */
 export function allRoutes(): RouteEntry[] {
   const r: RouteEntry[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
@@ -38,10 +40,10 @@ export function allRoutes(): RouteEntry[] {
   states.forEach((s) => r.push({ path: `/locations/${s.slug}`, priority: 0.7, changeFrequency: "monthly" }));
   cities.forEach((c) => {
     r.push({ path: `/${c.slug}`, priority: c.clinic.verified ? 0.95 : 0.8, changeFrequency: "weekly" });
-    treatments.forEach((t) => r.push({ path: `/${c.slug}/${t.slug}`, priority: t.core ? 0.85 : 0.7, changeFrequency: "monthly" }));
+    treatments.forEach((t) => r.push({ path: `/${c.slug}/${t.slug}`, priority: t.core ? 0.85 : 0.7, changeFrequency: "monthly", noindex: !isCityTreatmentIndexed(c) }));
     c.areas.forEach((a) => {
-      r.push({ path: `/${c.slug}/${a.slug}`, priority: 0.6, changeFrequency: "monthly" });
-      coreTreatments.forEach((t) => r.push({ path: `/${c.slug}/${a.slug}/${t.slug}`, priority: 0.5, changeFrequency: "monthly" }));
+      r.push({ path: `/${c.slug}/${a.slug}`, priority: 0.6, changeFrequency: "monthly", noindex: !isAreaIndexed(c, a) });
+      coreTreatments.forEach((t) => r.push({ path: `/${c.slug}/${a.slug}/${t.slug}`, priority: 0.5, changeFrequency: "monthly", noindex: true }));
     });
   });
   return r;

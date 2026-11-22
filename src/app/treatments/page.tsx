@@ -8,8 +8,8 @@ import { pageMeta } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Hair & Skin Treatments: Hair Transplant, PRP, GFC, Laser, Hydrafacial | Madhaav",
-  description: `All ${treatments.length} treatments at Madhaav Aesthetic: FUE hair transplant, beard transplant, PRP, GFC, exosomes, QR678, laser hair reduction, Hydrafacial, carbon peel, acne, pigmentation, eczema and psoriasis care.`,
+  title: "Hair & Skin Treatments: Transplant, PRP, GFC, Laser",
+  description: `All ${treatments.length} treatments at Madhaav Aesthetic: FUE hair & beard transplant, PRP, GFC, exosomes, QR678, laser hair reduction, Hydrafacial, acne and pigmentation care.`,
   path: "/treatments",
   keywords: treatments.flatMap((t) => t.keywords.slice(0, 2)),
 });

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = getPost(slug);
   if (!p) return {};
-  return pageMeta({ title: `${p.title} | Madhaav Aesthetic`, description: p.excerpt, path: `/blog/${p.slug}`, image: p.image, keywords: p.keywords, type: "article", publishedTime: p.date });
+  return pageMeta({ title: `${p.seoTitle ?? p.title} | Madhaav`, description: p.excerpt, path: `/blog/${p.slug}`, image: p.image, keywords: p.keywords, type: "article", publishedTime: p.date });
 }
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });

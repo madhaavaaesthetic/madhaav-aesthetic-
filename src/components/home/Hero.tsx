@@ -101,12 +101,12 @@ export function Hero() {
           <span data-hero-fade className="glass mb-7 inline-flex rounded-full px-3.5 py-1.5 text-[0.56rem] font-semibold tracking-[0.1em] whitespace-nowrap text-cocoa/80 uppercase sm:px-4 sm:text-[0.7rem] sm:tracking-[0.18em]">
             Hair transplant & skin clinic · Berhampur · Thane · Bhiwadi
           </span>
-          {/* The animated line is split into letters; screen readers get this single clean copy instead. */}
-          <span className="sr-only">Thicker hair. Clearer skin.</span>
-          <span data-hero-line aria-hidden className="block font-display text-[clamp(3.2rem,7.4vw,7.6rem)] !font-normal leading-[0.98] tracking-[-0.02em] text-balance">
-            Thicker hair. <span className="font-accent italic text-grad">Clearer skin.</span>
-          </span>
+          {/* The animated line below is split into letters and sits outside the h1, so the heading reads once, cleanly, for search engines and screen readers. */}
+          <span className="sr-only"> – Thicker hair. Clearer skin.</span>
         </h1>
+        <p data-hero-line aria-hidden className="block font-display text-[clamp(3.2rem,7.4vw,7.6rem)] !font-normal leading-[0.98] tracking-[-0.02em] text-balance text-cocoa">
+          Thicker hair. <span className="font-accent italic text-grad">Clearer skin.</span>
+        </p>
         <p data-hero-fade className="mx-auto mt-4 max-w-[22rem] text-[0.95rem] tracking-wide text-balance text-cocoa/75 sm:max-w-none md:mt-5 md:text-[1.12rem]">
           The best hair loss & skin clinic you&apos;ll ever walk into.
         </p>

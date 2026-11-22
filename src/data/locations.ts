@@ -261,6 +261,60 @@ export const states: State[] = [
   { slug: "delhi", name: "Delhi NCR", intro: "Delhi and NCR patients are seen at our Bhiwadi clinic, about an hour via NH-48, with WhatsApp and video consultations before you travel.", cities: ["new-delhi"] },
 ];
 
+/**
+ * Areas that get an indexable page: towns and cities with their own search demand that are a realistic trip to a clinic.
+ * Each carries a short local note so its page says something no other page does. Every other area page stays live
+ * for visitors and internal links but is noindexed, so near-identical pages don't dilute the site in Google.
+ */
+const AREA_NOTES: Record<string, string> = {
+  "berhampur/gopalpur":
+    "Gopalpur's sea breeze carries salt, and the beach sun is strong all year, so dry, sun-damaged hair, tanning and pigmentation are common concerns here. The drive along Gopalpur road takes about 25 minutes, so a consultation and a PRP or GFC session fit easily into one morning.",
+  "berhampur/chhatrapur":
+    "Chhatrapur, the Ganjam district headquarters, is about 45 minutes away on NH-16. The clinic is open every day, Sundays included, with evening slots until 8 pm, so people who work in Chhatrapur can come after office hours or at the weekend.",
+  "berhampur/hinjilicut":
+    "Hinjilicut is about 40 minutes away on the Aska road. Hair fall consultations, PRP and GFC sessions, laser and skin treatments need no hospital stay, so you travel back home the same day.",
+  "berhampur/aska":
+    "Aska is a little over an hour away via SH-22. A hair transplant takes most of a day, so it helps to come with a family member from Aska or the surrounding sugar-belt villages, and we space follow-up visits to keep travel to a minimum.",
+  "berhampur/bhanjanagar":
+    "From Bhanjanagar the clinic is about two hours away via Aska. Our Berhampur clinic has its own operation theatre for FUE hair transplants, so patients from western Ganjam don't need to travel to Bhubaneswar for the procedure.",
+  "berhampur/paralakhemundi":
+    "Paralakhemundi and the rest of Gajapati district are about 2 hours 15 minutes away via NH-326A. Send photos on WhatsApp first for an initial opinion, and plan a single visit for the examination, with follow-ups spaced out where possible.",
+  "berhampur/ichchapuram":
+    "Ichchapuram is just across the Andhra border, about 40 minutes away on NH-16, and many of our patients come from Srikakulam district. Hair transplants are done in Berhampur itself, so there's no need to go to Visakhapatnam.",
+  "thane/ghodbunder-road":
+    "Ghodbunder Road is about 9 km from the clinic, straight down to Kapurbawdi junction and Naupada. With traffic at its worst in the morning, many patients from the corridor's high-rise societies book our evening slots between 4 and 8 pm.",
+  "thane/hiranandani-estate":
+    "Hiranandani Estate is about 8 km away via Ghodbunder Road and Kapurbawdi. Hydrafacial, laser hair reduction and PRP sessions take under an hour, so they fit around a working day.",
+  "thane/kalwa":
+    "Kalwa is one stop from Thane on the Central line, and the clinic is about 1 km from Thane station's west side. By road it is about 4 km across the Kalwa bridge.",
+  "thane/mulund":
+    "Mulund sits right on Thane's border, one stop before Thane on the Central line, and about 6 km by road via LBS Marg or the Eastern Express Highway. For most of Mulund, Thane West is closer than central Mumbai.",
+  "thane/bhiwandi":
+    "Bhiwandi is about 15 km away via the Mumbai–Nashik Highway and Majiwada. Heat, sweat and fine dust from the powerloom and warehousing belt are hard on the scalp and skin, which often shows up as oily-scalp hair fall and fungal skin infections.",
+  "thane/kalyan":
+    "Kalyan is about 20 km away, and a direct local train to Thane is usually the quickest route; the clinic is about 1 km from Thane station's west side. Morning and evening slots are open every day of the week.",
+  "thane/dombivli":
+    "From Dombivli, the local train to Thane takes about 25 minutes, and the clinic is about 1 km from Thane station's west side. Patients can come in for a consultation before or after work.",
+  "bhiwadi/dharuhera":
+    "Dharuhera is Bhiwadi's twin town across the Haryana border, only about 6 km away, and many of our Bhiwadi patients come from here. Hard groundwater and industrial dust along the NH-48 belt are common reasons for dry, breaking hair and dull skin.",
+  "bhiwadi/tapukara":
+    "Tapukara is about 12 km away on the Bhiwadi–Tapukara road. The clinic is open every day with morning and evening slots, which suits people working shifts in the Tapukara industrial area.",
+  "bhiwadi/neemrana":
+    "Neemrana is about an hour away on NH-48 (the Delhi–Jaipur highway). Patients from Neemrana and nearby Behror can start with a WhatsApp consultation, then plan one visit for examination and treatment.",
+  "bhiwadi/tijara":
+    "Tijara, the headquarters of the new Khairthal-Tijara district, is about 50 minutes away on the Bhiwadi–Tijara road. Dry summers, cold winters and hard water make scalp dryness, dandruff and eczema flare-ups common here.",
+  "bhiwadi/rewari":
+    "Rewari is about 50 minutes away via NH-11 and Dharuhera. Bhiwadi is closer to Rewari than Gurugram is, and the clinic runs a free consultation day on Wednesdays (call ahead to confirm).",
+  "bhiwadi/manesar":
+    "Manesar is about 40 minutes away on NH-48. For people working shifts at IMT Manesar, the clinic's daily morning and evening slots make it easier to fit treatment around work.",
+};
+
+export const areaNote = (city: City, area: Area) => AREA_NOTES[`${city.slug}/${area.slug}`];
+/** Area hub pages Google should index (see AREA_NOTES). Area × treatment pages are never indexed. */
+export const isAreaIndexed = (city: City, area: Area) => Boolean(areaNote(city, area));
+/** City × treatment pages are indexed only where there is a real clinic. */
+export const isCityTreatmentIndexed = (city: City) => city.clinic.verified;
+
 export const cityMap = new Map(cities.map((c) => [c.slug, c]));
 export const getCity = (slug: string) => cityMap.get(slug);
 export const getState = (slug: string) => states.find((s) => s.slug === slug);

@@ -7,6 +7,8 @@ export interface PostSection {
 export interface Post {
   slug: string;
   title: string;
+  /** Shorter title for search results when `title` runs past ~50 characters (the brand is appended). */
+  seoTitle?: string;
   excerpt: string;
   date: string;
   category: "Hair" | "Skin" | "Guides";
@@ -22,6 +24,7 @@ export const posts: Post[] = [
   {
     slug: "hair-transplant-cost-in-berhampur-odisha",
     title: "Hair transplant cost in Berhampur & Odisha (2026): price per graft, EMI and what's included",
+    seoTitle: "Hair Transplant Cost in Berhampur & Odisha (2026)",
     excerpt: "What a hair transplant costs in Berhampur (Brahmapur) and across Odisha, how many grafts you need, and why travelling to Bhubaneswar or Vizag isn't necessary.",
     date: "2026-11-10",
     category: "Hair",
@@ -41,6 +44,7 @@ export const posts: Post[] = [
   {
     slug: "best-skin-specialist-thane-west-guide",
     title: "Looking for the best skin specialist in Thane West? 7 things to check first",
+    seoTitle: "Best Skin Specialist in Thane West: 7 Checks",
     excerpt: "How to choose a dermatologist or skin clinic in Thane (Naupada, Ghodbunder Road, Majiwada) for acne, pigmentation, laser hair removal and Hydrafacial.",
     date: "2026-11-06",
     category: "Skin",
@@ -62,6 +66,7 @@ export const posts: Post[] = [
   {
     slug: "hair-fall-treatment-bhiwadi-gurugram-cost",
     title: "Hair fall treatment in Bhiwadi, Gurugram & Delhi NCR: PRP vs GFC cost and results",
+    seoTitle: "Hair Fall Treatment in Bhiwadi & NCR: PRP vs GFC",
     excerpt: "Hard water, pollution and stress drive hair fall across NCR. What PRP and GFC cost in Bhiwadi, how many sessions you need, and what results to expect.",
     date: "2026-11-02",
     category: "Hair",
@@ -80,6 +85,7 @@ export const posts: Post[] = [
   {
     slug: "hair-transplant-cost-guide",
     title: "Hair transplant cost in India: what actually decides the price",
+    seoTitle: "Hair Transplant Cost in India: What Decides It",
     excerpt: "Graft count, technique, the surgeon and aftercare: how a hair transplant quote is built in Berhampur, Thane and Bhiwadi, and the questions to ask before you pay.",
     date: "2026-10-28",
     category: "Hair",
@@ -99,6 +105,7 @@ export const posts: Post[] = [
   {
     slug: "prp-vs-gfc-vs-exosomes",
     title: "PRP vs GFC vs exosomes vs QR678: which hair regrowth therapy suits you?",
+    seoTitle: "PRP vs GFC vs Exosomes vs QR678: Which Suits You?",
     excerpt: "Four non-surgical therapies, one goal: thicker hair. How they differ, how many sessions each needs, and how a trichologist chooses.",
     date: "2026-10-14",
     category: "Hair",
@@ -119,6 +126,7 @@ export const posts: Post[] = [
   {
     slug: "hair-transplant-recovery-timeline",
     title: "Hair transplant recovery, day by day and month by month",
+    seoTitle: "Hair Transplant Recovery: Day-by-Day Timeline",
     excerpt: "Scabs, shock loss and the month-four sprouting: an honest timeline of what happens after an FUE hair transplant, and what you can do at each stage.",
     date: "2026-09-30",
     category: "Hair",
@@ -139,6 +147,7 @@ export const posts: Post[] = [
   {
     slug: "monsoon-humidity-hair-fall",
     title: "Why hair fall rises in humid weather, and what to do about it",
+    seoTitle: "Hair Fall in Humid Weather: Causes & What to Do",
     excerpt: "Coastal humidity in Berhampur and Thane fuels oily scalps and fungal dandruff. Here's how to tell seasonal shedding from a real problem.",
     date: "2026-08-10",
     category: "Hair",
@@ -157,6 +166,7 @@ export const posts: Post[] = [
   {
     slug: "hard-water-pollution-hair-damage",
     title: "Hard water, pollution and your hair: a guide for Delhi NCR and Bhiwadi",
+    seoTitle: "Hard Water, Pollution & Hair Fall in Delhi NCR",
     excerpt: "Is it breakage or real hair fall? How hard water and polluted air affect your scalp, and the routine that protects it.",
     date: "2026-07-22",
     category: "Hair",
@@ -176,6 +186,7 @@ export const posts: Post[] = [
   {
     slug: "pigmentation-melasma-care",
     title: "Pigmentation and uneven skin tone: read this before you try another cream",
+    seoTitle: "Pigmentation & Uneven Skin Tone: What Works",
     excerpt: "Tan, sun spots, acne marks and melasma behave differently. Why aggressive treatment can backfire, and how dermatologists treat pigmentation safely.",
     date: "2026-08-09",
     category: "Skin",
@@ -211,6 +222,7 @@ export const posts: Post[] = [
   {
     slug: "laser-hair-removal-guide",
     title: "Laser hair reduction: sessions, safety for Indian skin and myths",
+    seoTitle: "Laser Hair Reduction: Sessions, Safety & Myths",
     excerpt: "How many sessions you really need, whether laser is safe for darker skin, and how to prepare. A practical guide.",
     date: "2026-07-05",
     category: "Skin",

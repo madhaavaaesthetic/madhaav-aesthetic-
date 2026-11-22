@@ -10,7 +10,17 @@ import { faqLd, pageMeta, treatmentLd } from "@/lib/seo";
 import { searchFor } from "@/data/keywords";
 import { keywordsFor } from "@/lib/page-keywords";
 import Link from "next/link";
-import { lower } from "@/lib/utils";
+import { DESC_MAX, TITLE_MAX, fit, lower } from "@/lib/utils";
+import { costLine, searchName } from "@/lib/local-content";
+import type { Treatment } from "@/data/types";
+
+/** Summary's first sentence, then cost and clinics, dropping the extras that don't fit in a search snippet. */
+function treatmentDescription(t: Treatment) {
+  const lead = t.summary.split(". ")[0].replace(/\.+$/, "") + ".";
+  const cost = costLine(t.slug);
+  const where = "Clinics in Berhampur, Thane West & Bhiwadi · 0% EMI.";
+  return fit(DESC_MAX, [lead, cost, where].filter(Boolean).join(" "), [lead, cost].filter(Boolean).join(" "), [lead, where].join(" "), lead);
+}
 
 export const dynamicParams = false;
 
@@ -23,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const t = getTreatment(slug);
   if (!t) return {};
   return pageMeta({
-    title: `${t.name}: Cost, Procedure, Results & Best Clinic | Madhaav Aesthetic`,
-    description: `${t.summary.split(". ")[0]}. ${searchFor(t.slug) ? `Typical cost ${searchFor(t.slug)!.cost.range.split(" (")[0]} ${searchFor(t.slug)!.cost.unit}. ` : ""}Clinics in Berhampur, Thane West & Bhiwadi · 0% EMI.`.slice(0, 300),
+    title: fit(TITLE_MAX, `${t.name}: Cost, Procedure & Results | Madhaav`, `${searchName(t)}: Cost, Procedure & Results | Madhaav`, `${searchName(t)}: Cost & Results | Madhaav`, `${searchName(t)}: Cost & Results`),
+    description: treatmentDescription(t),
     path: `/treatments/${t.slug}`,
     image: t.image,
     keywords: [...keywordsFor(`/treatments/${t.slug}`), ...t.keywords, ...(searchFor(t.slug)?.short ?? []), ...(searchFor(t.slug)?.long ?? []), ...(searchFor(t.slug)?.hinglish ?? [])],

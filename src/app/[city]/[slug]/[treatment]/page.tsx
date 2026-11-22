@@ -39,6 +39,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     image: r.t.image,
     keywords: [`${r.t.keywords[0]} near ${r.area.name}`, `${r.t.keywords[0]} ${r.area.name}`, `${r.t.keywords[0]} ${r.city.name}`, `${r.t.shortName} near me`],
     geo: { region: regionCode(r.city.state), placename: `${r.area.name}, ${r.city.name}`, lat: r.city.geo.lat, lng: r.city.geo.lng },
+    // Area × treatment pages are near-copies of the city treatment page: live for visitors, kept out of the index.
+    noindex: true,
   });
 }
 

@@ -10,8 +10,8 @@ import { branches, site, telLink } from "@/lib/site";
 import { clinicLd, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Book an Appointment Online – Hair & Skin Clinic in Berhampur, Thane, Bhiwadi | Madhaav",
-  description: `Book a hair or skin consultation on WhatsApp or call ${site.phoneDisplay}. Clinics in Berhampur, Thane West and Bhiwadi, open daily 10–1 & 4–8. Free consultation Wednesdays.`,
+  title: "Book an Appointment – Berhampur, Thane & Bhiwadi | Madhaav",
+  description: `Book a hair or skin consultation on WhatsApp or call ${site.phoneDisplay}. Clinics in Berhampur, Thane West and Bhiwadi, open daily 10–1 & 4–8.`,
   path: "/contact",
   keywords: ["book hair transplant consultation", "hair clinic contact", "dermatologist appointment", "Madhaav Aesthetic phone number"],
 });

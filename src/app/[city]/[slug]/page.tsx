@@ -2,7 +2,7 @@ import { emphasize } from "@/lib/emphasis";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cities, getArea, getCity } from "@/data/locations";
+import { areaNote, cities, getArea, getCity, isAreaIndexed, isCityTreatmentIndexed } from "@/data/locations";
 import { coreTreatments, getTreatment, treatments, categoryName } from "@/data/treatments";
 import type { Area, City, Treatment } from "@/data/types";
 import { PageHero } from "@/components/sections/PageHero";
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const geo = { region: regionCode(city.state), placename: `${city.name}, ${city.state}`, lat: city.geo.lat, lng: city.geo.lng };
   if ("t" in r && r.t) {
     const c = cityTreatmentContent(city, r.t);
-    return pageMeta({ title: c.metaTitle, description: c.description, path: `/${city.slug}/${r.t.slug}`, image: r.t.image, keywords: [...keywordsFor(`/${city.slug}/${r.t.slug}`), ...c.keywordsLine, ...r.t.keywords.slice(0, 6)], geo });
+    return pageMeta({ title: c.metaTitle, description: c.description, path: `/${city.slug}/${r.t.slug}`, image: r.t.image, keywords: [...keywordsFor(`/${city.slug}/${r.t.slug}`), ...c.keywordsLine, ...r.t.keywords.slice(0, 6)], geo, noindex: !isCityTreatmentIndexed(city) });
   }
   const area = r.area!;
   const c = areaContent(city, area);
@@ -54,6 +54,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     path: `/${city.slug}/${area.slug}`,
     keywords: [...keywordsFor(`/${city.slug}/${area.slug}`), `skin clinic ${area.name}`, `hair fall treatment ${area.name}`],
     geo: { ...geo, placename: `${area.name}, ${city.name}, ${city.state}` },
+    noindex: !isAreaIndexed(city, area),
   });
 }
 
@@ -125,6 +126,7 @@ function CityTreatment({ city, t }: { city: City; t: Treatment }) {
 
 function AreaPage({ city, area }: { city: City; area: Area }) {
   const c = areaContent(city, area);
+  const note = areaNote(city, area);
   const path = `/${city.slug}/${area.slug}`;
   return (
     <>
@@ -145,6 +147,7 @@ function AreaPage({ city, area }: { city: City; area: Area }) {
           <div className="prose-clinic lg:col-span-7">
             <h2 className="!mt-0">Hair and skin care for {area.name}</h2>
             <p>{emphasize(c.intro[1])}</p>
+            {note && <p>{note}</p>}
             <LocalProse city={city} area={area} />
             {area.landmarks.length > 0 && (
               <p>

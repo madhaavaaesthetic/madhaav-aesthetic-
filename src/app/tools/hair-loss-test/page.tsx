@@ -6,8 +6,8 @@ import { pageMeta } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Hair Loss Self-Test – What's Causing My Hair Fall? | Madhaav Aesthetic",
-  description: "A free 60-second hair loss self-assessment: pattern baldness, shedding, alopecia areata, scalp problems or hormonal thinning. Get suggested next steps from our trichologist.",
+  title: "Hair Loss Test: What's Causing My Hair Fall? | Madhaav",
+  description: "Free 60-second hair loss self-test: pattern baldness, shedding, alopecia areata, scalp problems or hormonal thinning, with next steps from our trichologist.",
   path: "/tools/hair-loss-test",
   keywords: ["hair loss test", "hair fall quiz", "why is my hair falling", "hair loss causes", "hair evaluation test", "alopecia test"],
 });

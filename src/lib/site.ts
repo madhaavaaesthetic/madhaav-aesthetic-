@@ -110,6 +110,9 @@ export const branchBySlug = (slug: string) => branches.find((b) => b.slug === sl
 const totalReviews = branches.reduce((n, b) => n + b.rating.count, 0);
 const weighted = branches.reduce((n, b) => n + b.rating.value * b.rating.count, 0) / totalReviews;
 
+/** Home page / default title, kept under 60 characters so it shows in full in search results. */
+export const HOME_TITLE = "Hair Transplant & Skin Clinic in Berhampur, Thane & Bhiwadi";
+
 export const site = {
   name: "Madhaav Aesthetic & Cure Vibe Clinics",
   shortName: "Madhaav Aesthetic",
