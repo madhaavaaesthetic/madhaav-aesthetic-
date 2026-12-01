@@ -6,7 +6,7 @@ export function Logo({ className, tone = "dark", onClick }: { className?: string
   return (
     <Link href="/" onClick={onClick} className={cn("group flex items-center gap-2.5", className)}>
       <span className="relative block h-10 w-10 shrink-0 transition-transform duration-700 ease-[var(--ease-expo)] group-hover:rotate-[-8deg] md:h-11 md:w-11">
-        <Image src="/images/logo-mark.png" alt="" fill sizes="44px" loading="eager" className="object-contain" />
+        <Image src="/images/madhaav-logo-mark.png" alt="" fill sizes="44px" loading="eager" className="object-contain" />
       </span>
       <span className="flex flex-col leading-none">
         <span className={cn("font-display text-[1.45rem] md:text-[1.6rem]", tone === "dark" ? "text-cocoa" : "text-shell")}>

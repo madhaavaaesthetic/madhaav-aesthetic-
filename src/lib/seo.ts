@@ -36,7 +36,7 @@ const REGION_CODES: Record<string, string> = { Odisha: "IN-OR", Maharashtra: "IN
 export const regionCode = (state: string) => REGION_CODES[state] ?? "IN";
 
 /** Every page shares the same branded preview image (Madhaav logo on cream, 1200×630) when its link is posted. */
-const SHARE_IMAGE = { url: "/images/share-image.jpg", width: 1200, height: 630, type: "image/jpeg" };
+const SHARE_IMAGE = { url: "/images/madhaav-share.jpg", width: 1200, height: 630, type: "image/jpeg" };
 
 const ROBOTS_OPEN = { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } as const;
 
@@ -96,8 +96,8 @@ export function organizationLd() {
     legalName: site.legalName,
     alternateName: site.alternateNames,
     url: SITE_URL,
-    logo: absoluteUrl("/images/logo-full.png"),
-    image: absoluteUrl("/images/logo-full.jpg"),
+    logo: absoluteUrl("/images/madhaav-logo.png"),
+    image: absoluteUrl("/images/madhaav-logo.jpg"),
     slogan: site.tagline,
     description: site.description,
     telephone: site.phone,
@@ -129,7 +129,7 @@ export function clinicLd(b: Branch) {
     name: b.name,
     url: absoluteUrl(`/${b.citySlug}`),
     image: absoluteUrl(b.image),
-    logo: absoluteUrl("/images/logo-full.png"),
+    logo: absoluteUrl("/images/madhaav-logo.png"),
     telephone: b.phone,
     priceRange: "₹₹",
     currenciesAccepted: "INR",
